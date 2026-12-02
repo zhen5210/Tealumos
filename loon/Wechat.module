@@ -1,38 +1,32 @@
-#!name=小程序净化合集
-#!desc=去除一些冗余的模块，遇到异常时关闭此配置
+#!name=小程序净化合集(Surge修正版)
+#!desc=去除一些冗余的模块，遇到异常时关闭此配置。原模块为 QuantumultX 语法，此版本已转换为 Surge 语法。
+#!author=原模块作者; 转换: Minis
 
-[Rewrite]
-# 微信小程序通用规则
-DOMAIN, wxsmsdy.video.qq.com, REJECT
-DOMAIN, wxsnsdy.wxs.qq.com, REJECT
-DOMAIN, wxsnsdythumb.wxs.qq.com, REJECT
-
-# 收钱吧广告
-DOMAIN, ads-shopping.shouqianba.com, REJECT
-
-# 收钱吧小程序净化
-^https:\/\/api\.pinduoduo\.com\/api\/ktt_gateway\/activity\/feeds\/personal_home_page\/ reject
-
-# 滴滴出行 微信小程序个人中心净化
-^https:\/\/common\.diditaxi\.com\.cn\/common\/v5 url script-response-body https://raw.githubusercontent.com/fmz200/wool_scripts/main/Scripts/didi/didiAds.js
-^https:\/\/conf\.diditaxi\.com\.cn\/homepage\/v1\/core url reject-dict
-
-# 蜜雪冰城 微信小程序净化
-^https:\/\/mxsa\.mxbc\.net\/api\/v1\/adinfo\/adplace\/query url reject-dict
-
-# 携程旅行 微信小程序净化
-^https:\/\/m\.ctrip\.com\/restapi\/soa2\/12673\/queryWeChatHotEvent url reject-dict
-^https:\/\/m\.ctrip\.com\/restapi\/soa2\/13012\/getWaterflowInfo url script-response-body https://raw.githubusercontent.com/fmz200/wool_scripts/main/Scripts/T3.js
-^https:\/\/m\.ctrip\.com\/restapi\/soa2\/13916\/tripAds url reject-dict
-
-# 顺丰速运 微信小程序净化
-^https:\/\/ucmp\.sf-express\.com\/proxy\/esgcempcore\/memberGoods\/pointMallService\/goodsList reject-dict
-^https:\/\/ucmp\.sf-express\.com\/proxy\/operation-platform\/info-flow-adver\/query reject-dict
-
-# 微信去公众号广告 屏蔽小程序广告的加载（不影响获得奖励的功能）
+[Rule]
+DOMAIN,wxsmsdy.video.qq.com,REJECT
+DOMAIN,wxsnsdy.wxs.qq.com,REJECT
+DOMAIN,wxsnsdythumb.wxs.qq.com,REJECT
+DOMAIN,ads-shopping.shouqianba.com,REJECT
 DOMAIN,wxa.wxs.qq.com,REJECT
 DOMAIN,wximg.wxs.qq.com,REJECT
 DOMAIN,wxsmw.wxs.qq.com,REJECT
- 
-[MitM]
-hostname = %APPEND% ads-shopping.shouqianba.com, api.pinduoduo.com, common.diditaxi.com.cn, conf.diditaxi.com.cn, m.ctrip.com, mxsa.mxbc.net, sto-customer-app.oss-cn-shanghai.aliyuncs.com, ucmp.sf-express.com,wxa.wxs.qq.com,wximg.wxs.qq.com,wxsmw.wxs.qq.com
+
+[URL Rewrite]
+# 收钱吧小程序净化
+^https:\/\/api\.pinduoduo\.com\/api\/ktt_gateway\/activity\/feeds\/personal_home_page\/ _ reject
+
+[Map Local]
+# 原 reject-dict → 返回空 JSON
+^https:\/\/conf\.diditaxi\.com\.cn\/homepage\/v1\/core data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+^https:\/\/mxsa\.mxbc\.net\/api\/v1\/adinfo\/adplace\/query data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+^https:\/\/m\.ctrip\.com\/restapi\/soa2\/12673\/queryWeChatHotEvent data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+^https:\/\/m\.ctrip\.com\/restapi\/soa2\/13916\/tripAds data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+^https:\/\/ucmp\.sf-express\.com\/proxy\/esgcempcore\/memberGoods\/pointMallService\/goodsList data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+^https:\/\/ucmp\.sf-express\.com\/proxy\/operation-platform\/info-flow-adver\/query data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+
+[Script]
+didiAds = type=http-response, pattern=^https:\/\/common\.diditaxi\.com\.cn\/common\/v5, script-path=https://raw.githubusercontent.com/fmz200/wool_scripts/main/Scripts/didi/didiAds.js, requires-body=true, max-size=-1, timeout=60
+ctripWaterflow = type=http-response, pattern=^https:\/\/m\.ctrip\.com\/restapi\/soa2\/13012\/getWaterflowInfo, script-path=https://raw.githubusercontent.com/fmz200/wool_scripts/main/Scripts/T3.js, requires-body=true, max-size=-1, timeout=60
+
+[MITM]
+hostname = %APPEND% ads-shopping.shouqianba.com, api.pinduoduo.com, common.diditaxi.com.cn, conf.diditaxi.com.cn, m.ctrip.com, mxsa.mxbc.net, ucmp.sf-express.com, wxa.wxs.qq.com, wximg.wxs.qq.com, wxsmw.wxs.qq.com
