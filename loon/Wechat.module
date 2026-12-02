@@ -1,4 +1,4 @@
-#!name=小程序净化合集(Surge修正版)
+#!name=小程序净化合集
 #!desc=去除一些冗余的模块，遇到异常时关闭此配置。原模块为 QuantumultX 语法，此版本已转换为 Surge 语法。
 #!author=原模块作者; 转换: Minis
 
